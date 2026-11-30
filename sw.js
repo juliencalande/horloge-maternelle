@@ -3,9 +3,9 @@
  * fonctionne sans internet une fois chargée (GitHub Pages / https uniquement).
  * Changer VERSION à chaque mise à jour des fichiers.
  */
-var VERSION = 'horloge-v5';
+var VERSION = 'horloge-v6';
 var FICHIERS = [
-  './', 'index.html', 'style.css?v=5', 'app.js?v=5', 'config-exemple.js?v=5', 'manifest.webmanifest',
+  './', 'index.html', 'style.css?v=6', 'app.js?v=6', 'config-exemple.js?v=6', 'manifest.webmanifest',
   'icones/icone-192.png', 'icones/icone-512.png',
   'images/maison.svg', 'images/accueil.svg', 'images/rassemblement.svg', 'images/ateliers.svg',
   'images/collation.svg', 'images/recreation.svg', 'images/gym.svg', 'images/diner.svg',

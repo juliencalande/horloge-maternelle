@@ -4,6 +4,16 @@
 (function () {
   'use strict';
 
+  // En cas d'erreur, l'afficher discrètement à l'écran (aide au diagnostic sur les écrans interactifs)
+  window.addEventListener('error', function (ev) {
+    try {
+      var b = document.getElementById('erreur-js');
+      if (!b) { b = document.createElement('div'); b.id = 'erreur-js'; document.body.appendChild(b); }
+      b.textContent = '⚠ ' + (ev.message || 'Erreur') + (ev.lineno ? ' (ligne ' + ev.lineno + ')' : '');
+      b.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:300;background:#FBE3E3;color:#A33;padding:6px 10px;border-radius:8px;font:14px sans-serif;max-width:60vw';
+    } catch (e) {}
+  });
+
   var CLE_STOCKAGE = 'horloge-classe-config-v1';
   var DOSSIER_IMAGES = 'images/';
   var ID_MAISON = 'maison';
@@ -182,7 +192,7 @@
       '<rect class="vignette-ombre" x="' + f(x - bord + 3) + '" y="' + f(y - bord + 6) + '" width="' + f(t + 2 * bord) + '" height="' + f(t + 2 * bord) + '" rx="' + f(arrondi + bord) + '"/>' +
       '<rect x="' + f(x - bord) + '" y="' + f(y - bord) + '" width="' + f(t + 2 * bord) + '" height="' + f(t + 2 * bord) + '" rx="' + f(arrondi + bord) + '" fill="#FFFFFF"/>' +
       '<rect x="' + f(x) + '" y="' + f(y) + '" width="' + f(t) + '" height="' + f(t) + '" rx="' + f(arrondi) + '" fill="' + echapper(m.couleur) + '"/>' +
-      '<image href="' + echapper(cheminImage(m.image)) + '" x="' + f(x) + '" y="' + f(y) + '" width="' + f(t) + '" height="' + f(t) +
+      '<image href="' + echapper(cheminImage(m.image)) + '" xlink:href="' + echapper(cheminImage(m.image)) + '" x="' + f(x) + '" y="' + f(y) + '" width="' + f(t) + '" height="' + f(t) +
       '" preserveAspectRatio="xMidYMid slice" clip-path="url(#' + id + ')"/>';
   }
 
