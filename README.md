@@ -11,6 +11,7 @@ Une horloge visuelle pour la classe de maternelle : à gauche, une grande horlog
 | `config-exemple.js` | La journée type d'exemple, chargée au premier démarrage. |
 | `exemple-configuration.json` | La même configuration, à importer si besoin. |
 | `app.js`, `style.css` | Le fonctionnement et l'apparence (inutile d'y toucher). |
+| `apk/`, `android/` | L'application Android prête à installer, et son projet. |
 | `manifest.webmanifest`, `sw.js`, `icones/` | Permettent d'installer l'horloge comme une application et de l'utiliser hors ligne. |
 
 Copiez **tout le dossier** (sur l'ordinateur du tableau, une clé USB…), jamais `index.html` seul.
@@ -28,6 +29,24 @@ Les écrans Promethean ActivPanel fonctionnent sous Android et ont leur propre n
 > Si le menu flottant Promethean (les flèches sur les bords de l'écran) gêne, il peut être masqué ou déplacé dans les réglages de l'écran. Le coin secret des paramètres (en haut à droite) n'est pas concerné.
 
 Si l'écran est relié à un **ordinateur Windows** (ou s'il contient un module PC « OPS »), vous pouvez aussi utiliser la version locale décrite ci-dessous.
+
+## 1 ter. Application Android (APK) — recommandé pour les écrans interactifs
+
+Le fichier **`apk/horloge-classe-1.0.apk`** est l'horloge sous forme d'application Android. Tout est à l'intérieur : elle fonctionne **sans internet**, s'affiche **en plein écran**, garde l'écran allumé et le bouton « retour » ne la quitte pas.
+
+**Installer**
+1. Copiez le fichier `.apk` sur une clé USB et branchez-la sur l'écran (ou téléchargez-le directement sur l'écran).
+2. Ouvrez-le avec le gestionnaire de fichiers de l'écran.
+3. Si Android le demande, autorisez l'installation d'applications inconnues pour ce gestionnaire de fichiers, puis touchez **Installer**.
+4. Une icône **Horloge** apparaît dans les applications.
+
+**Démarrage automatique** : ouvrez les paramètres de l'horloge (appui long dans le coin) → **Affichage** → **Autoriser le démarrage automatique** et activez « Afficher par-dessus les autres applications ». L'horloge s'ouvrira alors toute seule à l'allumage de l'écran. Certains écrans proposent aussi, dans leurs propres réglages, une « application au démarrage » : on peut y choisir l'Horloge.
+
+**Mettre à jour** : installez simplement la nouvelle version de l'APK par-dessus l'ancienne, **sans désinstaller** : les réglages et les photos sont conservés. (Désinstaller l'application efface ses réglages : faites d'abord un export.)
+
+**Sauvegarde** : dans l'application, « Exporter la configuration » enregistre le fichier dans le dossier **Téléchargements** de l'écran.
+
+> Pour les développeurs : le projet Android est dans `android/` (`gradle assembleRelease`). La clé de signature (`horloge.keystore`, à placer dans `android/app/`) n'est volontairement **pas** dans le dépôt : elle est conservée à part. Il faut toujours la même clé pour que les mises à jour s'installent par-dessus.
 
 ## 1 bis. Sur un ordinateur : ouvrir l'horloge en plein écran
 

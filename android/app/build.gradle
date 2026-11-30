@@ -1,0 +1,49 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'eu.calande.horloge'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'eu.calande.horloge'
+        minSdk 21          // Android 5 et plus : couvre les écrans interactifs Promethean, iiyama…
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+
+    // Clé de signature : toujours la même pour installer les mises à jour par-dessus sans perdre les réglages.
+    // Elle n'est pas dans le dépôt : placer horloge.keystore et signature.properties dans android/app/.
+    def proprietes = new Properties()
+    def fichierSignature = file('signature.properties')
+    if (fichierSignature.exists()) fichierSignature.withInputStream { proprietes.load(it) }
+    signingConfigs {
+        release {
+            storeFile file('horloge.keystore')
+            storePassword proprietes.getProperty('storePassword', '')
+            keyAlias proprietes.getProperty('keyAlias', 'horloge')
+            keyPassword proprietes.getProperty('keyPassword', '')
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+// Copie l'horloge (fichiers web à la racine du dépôt) dans l'application
+def dossierWeb = rootProject.file('..')
+tasks.register('copierHorloge', Copy) {
+    from(dossierWeb) {
+        include 'index.html', 'app.js', 'style.css', 'config-exemple.js', 'images/**', 'icones/**'
+    }
+    into layout.buildDirectory.dir('horloge-assets/www')
+}
+android.sourceSets.main.assets.srcDirs += layout.buildDirectory.dir('horloge-assets')
+preBuild.dependsOn copierHorloge

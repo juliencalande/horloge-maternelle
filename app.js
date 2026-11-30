@@ -646,6 +646,15 @@
       l.appendChild(cb); l.appendChild(document.createTextNode(o[1])); s.appendChild(l);
     });
 
+    if (window.AndroidHorloge) {
+      s.appendChild(el('h2', { style: 'margin-top:28px' }, 'Démarrage automatique'));
+      s.appendChild(el('p', { 'class': 'p-aide' }, 'Pour que l\'horloge s\'ouvre toute seule quand l\'écran s\'allume, Android demande d\'autoriser ' +
+        '« Afficher par-dessus les autres applications » pour l\'Horloge. Touchez le bouton, activez l\'option, puis revenez.'));
+      var rA = el('div', { 'class': 'btn-rangee' });
+      rA.appendChild(bouton('⚙ Autoriser le démarrage automatique', 'btn-principal', function () { window.AndroidHorloge.autoriserDemarrage(); }));
+      s.appendChild(rA);
+    }
+
     s.appendChild(el('h2', { style: 'margin-top:28px' }, 'Plein écran'));
     s.appendChild(el('p', { 'class': 'p-aide' }, 'Passe le navigateur en plein écran (touche F11 sur un clavier). Pour sortir : touche Échap ou F11.'));
     var r = el('div', { 'class': 'btn-rangee' });
@@ -681,8 +690,13 @@
       'Exportez-les dans un fichier pour les garder en sécurité ou les copier sur un autre ordinateur.</p>');
     var r = el('div', { 'class': 'btn-rangee' });
     r.appendChild(bouton('⬇ Exporter la configuration', 'btn-principal', function () {
+      var nomFichier = 'horloge-classe-' + cleDate(new Date()) + '.json';
+      if (window.AndroidHorloge) { // application Android : enregistrement dans « Téléchargements »
+        toast(window.AndroidHorloge.enregistrer(nomFichier, JSON.stringify(cfg, null, 2)));
+        return;
+      }
       var blob = new Blob([JSON.stringify(cfg, null, 2)], { type: 'application/json' });
-      var a = el('a', { href: URL.createObjectURL(blob), download: 'horloge-classe-' + cleDate(new Date()) + '.json' });
+      var a = el('a', { href: URL.createObjectURL(blob), download: nomFichier });
       document.body.appendChild(a); a.click();
       setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
     }));
