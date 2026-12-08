@@ -74,7 +74,7 @@
     c.semaine = c.semaine || {};
     JOURS_SEMAINE.forEach(function (j) { if (!Array.isArray(c.semaine[j])) c.semaine[j] = []; });
     c.exceptions = Array.isArray(c.exceptions) ? c.exceptions : [];
-    c.options = Object.assign({ aiguilleMinutes: false, afficherSuite: true, afficherProgression: true, afficherDate: true }, c.options || {});
+    c.options = Object.assign({ aiguilleMinutes: false, afficherSuite: true, afficherProgression: true, afficherDate: true, theme: 'doux' }, c.options || {});
     if (!c.moments.some(function (m) { return m.id === ID_MAISON; })) {
       c.moments.unshift({ id: ID_MAISON, nom: 'À la maison', couleur: '#9AD0EC', image: 'maison.svg' });
     }
@@ -91,7 +91,14 @@
     try { localStorage.setItem(CLE_STOCKAGE, JSON.stringify(cfg)); }
     catch (e) { toast('⚠ Mémoire du navigateur pleine : impossible d\'enregistrer (trop de photos ?).'); }
     etat.cleCadran = null; etat.cleMoment = null; // force le redessin
+    appliquerTheme();
     rafraichir();
+  }
+  var THEMES = ['clair', 'doux', 'sombre'];
+  function appliquerTheme() {
+    var t = THEMES.indexOf(cfg.options.theme) >= 0 ? cfg.options.theme : 'doux';
+    THEMES.forEach(function (n) { document.body.classList.remove('theme-' + n); });
+    document.body.classList.add('theme-' + t);
   }
   function moment(id) {
     for (var i = 0; i < cfg.moments.length; i++) if (cfg.moments[i].id === id) return cfg.moments[i];
@@ -190,7 +197,7 @@
     var bord = actif ? Math.max(8, t * 0.07) : Math.max(5, t * 0.045);
     return '<clipPath id="' + id + '"><rect x="' + f(x) + '" y="' + f(y) + '" width="' + f(t) + '" height="' + f(t) + '" rx="' + f(arrondi) + '"/></clipPath>' +
       '<rect class="vignette-ombre" x="' + f(x - bord + 3) + '" y="' + f(y - bord + 6) + '" width="' + f(t + 2 * bord) + '" height="' + f(t + 2 * bord) + '" rx="' + f(arrondi + bord) + '"/>' +
-      '<rect x="' + f(x - bord) + '" y="' + f(y - bord) + '" width="' + f(t + 2 * bord) + '" height="' + f(t + 2 * bord) + '" rx="' + f(arrondi + bord) + '" fill="#FFFFFF"/>' +
+      '<rect x="' + f(x - bord) + '" y="' + f(y - bord) + '" width="' + f(t + 2 * bord) + '" height="' + f(t + 2 * bord) + '" rx="' + f(arrondi + bord) + '" class="vignette-bord"/>' +
       '<rect x="' + f(x) + '" y="' + f(y) + '" width="' + f(t) + '" height="' + f(t) + '" rx="' + f(arrondi) + '" fill="' + echapper(m.couleur) + '"/>' +
       '<image href="' + echapper(cheminImage(m.image)) + '" xlink:href="' + echapper(cheminImage(m.image)) + '" x="' + f(x) + '" y="' + f(y) + '" width="' + f(t) + '" height="' + f(t) +
       '" preserveAspectRatio="xMidYMid slice" clip-path="url(#' + id + ')"/>';
@@ -338,6 +345,7 @@
   }
 
   function demarrer() {
+    appliquerTheme();
     rafraichir();
     // Se cale sur le début de chaque seconde
     setTimeout(function () { rafraichir(); setInterval(rafraichir, 1000); }, 1000 - (Date.now() % 1000));
@@ -646,6 +654,18 @@
   // ---- Onglet Affichage ----
   function ongletAffichage(c) {
     var s = el('div', { 'class': 'p-section' }, '<h2>Affichage</h2>');
+    s.appendChild(el('h3', {}, 'Fond de l\'écran'));
+    var rT = el('div', { 'class': 'btn-rangee p-jours' });
+    [['clair', 'Clair'], ['doux', 'Doux (conseillé)'], ['sombre', 'Sombre']].forEach(function (o) {
+      var b = bouton(o[1], cfg.options.theme === o[0] ? 'actif' : '', function () {
+        cfg.options.theme = o[0]; enregistrer();
+        Array.prototype.forEach.call(rT.children, function (x) { x.classList.remove('actif'); });
+        b.classList.add('actif');
+      });
+      rT.appendChild(b);
+    });
+    s.appendChild(rT);
+    s.appendChild(el('h3', { style: 'margin-top:24px' }, 'Éléments affichés'));
     [['aiguilleMinutes', 'Afficher l\'aiguille des minutes'],
      ['afficherProgression', 'Afficher la barre de temps écoulé du moment'],
      ['afficherSuite', 'Afficher le moment suivant (« Ensuite : … »)'],

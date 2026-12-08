@@ -8,8 +8,8 @@ android {
         applicationId 'eu.calande.horloge'
         minSdk 21          // Android 5 et plus : couvre les écrans interactifs Promethean, iiyama…
         targetSdk 34
-        versionCode 2
-        versionName '1.1'
+        versionCode 3
+        versionName '1.2'
     }
 
     // Clé de signature : toujours la même pour installer les mises à jour par-dessus sans perdre les réglages.
