@@ -75,6 +75,7 @@
     JOURS_SEMAINE.forEach(function (j) { if (!Array.isArray(c.semaine[j])) c.semaine[j] = []; });
     c.exceptions = Array.isArray(c.exceptions) ? c.exceptions : [];
     c.options = Object.assign({ aiguilleMinutes: false, afficherSuite: true, afficherProgression: true, afficherDate: true, theme: 'doux' }, c.options || {});
+    c.options.fond = Object.assign({ type: 'theme', couleur: '#CFE8F3', image: '', anime: true, attenuation: 15 }, c.options.fond || {});
     if (!c.moments.some(function (m) { return m.id === ID_MAISON; })) {
       c.moments.unshift({ id: ID_MAISON, nom: 'À la maison', couleur: '#9AD0EC', image: 'maison.svg' });
     }
@@ -99,6 +100,80 @@
     var t = THEMES.indexOf(cfg.options.theme) >= 0 ? cfg.options.theme : 'doux';
     THEMES.forEach(function (n) { document.body.classList.remove('theme-' + n); });
     document.body.classList.add('theme-' + t);
+    appliquerDecor();
+  }
+
+  // ------------------------------------------------------------------
+  // Décor de fond : couleur du thème, couleur unie, image, ou décor animé
+  // (animations très lentes et peu contrastées pour ne pas distraire)
+  // ------------------------------------------------------------------
+  var cleDecor = null;
+  function appliquerDecor() {
+    var fd = cfg.options.fond, decor = $('#decor');
+    var cle = [fd.type, fd.couleur, fd.image.length, fd.image.slice(-40), fd.attenuation].join('|');
+    document.body.classList.toggle('avec-decor', fd.type !== 'theme');
+    document.body.classList.toggle('decor-fixe', !fd.anime);
+    if (cle === cleDecor) return;
+    cleDecor = cle;
+    decor.removeAttribute('style');
+    decor.className = '';
+    var voile = '<div class="d-voile" style="opacity:' + (Math.max(0, Math.min(70, +fd.attenuation || 0)) / 100) + '"></div>';
+    if (fd.type === 'uni') { decor.style.background = fd.couleur; decor.innerHTML = ''; }
+    else if (fd.type === 'image' && fd.image) {
+      decor.innerHTML = '<div class="d-image" style="background-image:url(\'' + fd.image + '\')"></div>' + voile;
+    }
+    else if (fd.type === 'ocean') decor.innerHTML = decorOcean() + voile;
+    else if (fd.type === 'ciel') decor.innerHTML = decorCiel() + voile;
+    else decor.innerHTML = '';
+  }
+
+  // Petit générateur pseudo-aléatoire fixe : le décor est toujours le même
+  function hasard(graine) { return function () { graine = (graine * 9301 + 49297) % 233280; return graine / 233280; }; }
+
+  function decorOcean() {
+    var r = hasard(7), h = '<div class="o-eau"></div><div class="o-lumiere"></div>';
+    // Bulles qui montent lentement
+    for (var i = 0; i < 14; i++) {
+      var t = 8 + Math.round(r() * 22), duree = 22 + Math.round(r() * 26);
+      h += '<span class="o-bulle" style="left:' + (2 + r() * 96).toFixed(1) + '%;width:' + t + 'px;height:' + t + 'px;' +
+        'animation-duration:' + duree + 's;animation-delay:-' + Math.round(r() * duree) + 's"></span>';
+    }
+    // Poissons qui traversent très lentement (de droite à gauche)
+    var animaux = ['🐠', '🐟', '🐡', '🐠', '🐟', '🐢'];
+    animaux.forEach(function (a, k) {
+      var duree = a === '🐢' ? 150 : 80 + Math.round(r() * 50);
+      h += '<span class="o-poisson" style="top:' + (8 + r() * 62).toFixed(1) + '%;font-size:' + (a === '🐢' ? 7 : 3.5 + r() * 2.5).toFixed(1) + 'vh;' +
+        'animation-duration:' + duree + 's;animation-delay:-' + Math.round(duree * k / animaux.length + r() * 10) + 's">' +
+        '<span class="o-nage" style="animation-delay:-' + Math.round(r() * 6) + 's">' + a + '</span></span>';
+    });
+    // Fond marin : sable, algues qui ondulent, coquillages
+    h += '<svg class="o-sol" viewBox="0 0 1600 200" preserveAspectRatio="none">';
+    var couleursAlgues = ['#5FA88A', '#4E9A7C', '#77B89A'];
+    for (var j = 0; j < 16; j++) {
+      var x = 30 + j * 100 + r() * 50, haut = 70 + r() * 90, c = couleursAlgues[j % 3];
+      h += '<g class="o-algue" style="transform-origin:' + x.toFixed(0) + 'px 200px;animation-duration:' + (7 + r() * 5).toFixed(1) + 's;animation-delay:-' + (r() * 6).toFixed(1) + 's">' +
+        '<path d="M' + x.toFixed(0) + ' 200 Q' + (x - 22).toFixed(0) + ' ' + (200 - haut * 0.5).toFixed(0) + ' ' + (x + 6).toFixed(0) + ' ' + (200 - haut).toFixed(0) + '" ' +
+        'stroke="' + c + '" stroke-width="12" fill="none" stroke-linecap="round"/></g>';
+    }
+    h += '<path d="M0 150 Q200 120 400 145 T800 140 T1200 150 T1600 138 V200 H0 Z" fill="#EBD9B0"/>' +
+      '<path d="M0 175 Q300 160 600 172 T1200 170 T1600 168 V200 H0 Z" fill="#E2CC9C"/></svg>';
+    [['🐚', 12], ['⭐', 31], ['🦀', 47], ['🐚', 66], ['⭐', 88]].forEach(function (o) {
+      h += '<span class="o-objet" style="left:' + o[1] + '%">' + o[0] + '</span>';
+    });
+    return '<div class="d-ocean">' + h + '</div>';
+  }
+
+  function decorCiel() {
+    var r = hasard(3), h = '<div class="c-air"></div><div class="c-soleil"></div>';
+    for (var i = 0; i < 7; i++) {
+      var duree = 140 + Math.round(r() * 120), l = 10 + r() * 10;
+      h += '<span class="c-nuage" style="top:' + (3 + r() * 55).toFixed(1) + '%;width:' + l.toFixed(1) + 'vw;height:' + (l * 0.32).toFixed(1) + 'vw;' +
+        'opacity:' + (0.6 + r() * 0.35).toFixed(2) + ';animation-duration:' + duree + 's;animation-delay:-' + Math.round(duree * i / 7) + 's"></span>';
+    }
+    h += '<svg class="c-collines" viewBox="0 0 1600 200" preserveAspectRatio="none">' +
+      '<path d="M0 120 Q250 60 520 115 T1050 105 T1600 95 V200 H0 Z" fill="#A9D3A0"/>' +
+      '<path d="M0 160 Q300 115 650 155 T1300 145 T1600 150 V200 H0 Z" fill="#8CC38A"/></svg>';
+    return '<div class="d-ciel">' + h + '</div>';
   }
   function moment(id) {
     for (var i = 0; i < cfg.moments.length; i++) if (cfg.moments[i].id === id) return cfg.moments[i];
@@ -412,19 +487,20 @@
   }
 
   /** Lit une image choisie, la réduit (max 600 px) et renvoie une image JPEG intégrée (data URL). */
-  function reduirePhoto(fichier, rappel) {
+  function reduirePhoto(fichier, rappel, max, qualite) {
     var lecteur = new FileReader();
     lecteur.onerror = function () { rappel(null); };
     lecteur.onload = function () {
       var image = new Image();
       image.onerror = function () { rappel(null); };
       image.onload = function () {
-        var max = 600, e = Math.min(1, max / Math.max(image.width, image.height));
+        max = max || 600;
+        var e = Math.min(1, max / Math.max(image.width, image.height));
         var c = document.createElement('canvas');
         c.width = Math.round(image.width * e); c.height = Math.round(image.height * e);
         var ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
         ctx.drawImage(image, 0, 0, c.width, c.height);
-        rappel(c.toDataURL('image/jpeg', 0.82));
+        rappel(c.toDataURL('image/jpeg', qualite || 0.82));
       };
       image.src = lecteur.result;
     };
@@ -651,10 +727,69 @@
     c.appendChild(s);
   }
 
+  // ---- Réglages du fond (dans l'onglet Affichage) ----
+  function reglagesFond() {
+    var fd = cfg.options.fond, bloc = el('div');
+    function redessiner() { var n = reglagesFond(); bloc.parentNode.replaceChild(n, bloc); }
+    bloc.appendChild(el('h3', { style: 'margin-top:24px' }, 'Fond de l\'écran'));
+    var rang = el('div', { 'class': 'btn-rangee p-jours' });
+    [['theme', 'Couleur du thème'], ['uni', 'Couleur unie'], ['image', 'Image'], ['ocean', '🐠 Sous l\'océan'], ['ciel', '☁ Ciel et collines']].forEach(function (o) {
+      rang.appendChild(bouton(o[1], fd.type === o[0] ? 'actif' : '', function () {
+        fd.type = o[0]; enregistrer(); redessiner();
+      }));
+    });
+    bloc.appendChild(rang);
+
+    if (fd.type === 'uni') {
+      var coul = el('input', { type: 'color', value: fd.couleur });
+      coul.addEventListener('input', function () { fd.couleur = coul.value; enregistrer(); });
+      var lc = el('div', { 'class': 'p-ligne' }); lc.appendChild(champ('Couleur', coul));
+      var pastilles = el('div', { 'class': 'p-pastilles' });
+      ['#CFE8F3', '#D8EDD3', '#F6E7C8', '#EEDDEB', '#E4DED3', '#2E3A4F'].forEach(function (cc) {
+        var p = el('button', { type: 'button', 'class': 'p-pastille', style: 'background:' + cc, title: cc });
+        p.addEventListener('click', function () { fd.couleur = cc; coul.value = cc; enregistrer(); });
+        pastilles.appendChild(p);
+      });
+      lc.appendChild(pastilles);
+      bloc.appendChild(lc);
+    }
+
+    if (fd.type === 'image') {
+      bloc.appendChild(el('p', { 'class': 'p-aide' }, 'Choisissez une image (paysage de préférence). Elle est réduite et gardée dans l\'horloge : elle fait partie de la sauvegarde.'));
+      var entree = el('input', { type: 'file', accept: 'image/*', style: 'display:none' });
+      entree.addEventListener('change', function () {
+        if (!entree.files[0]) return;
+        reduirePhoto(entree.files[0], function (url) {
+          if (!url) { toast('⚠ Image illisible.'); return; }
+          fd.image = url; enregistrer(); redessiner();
+        }, 1920, 0.8);
+      });
+      var ri = el('div', { 'class': 'btn-rangee' });
+      ri.appendChild(bouton(fd.image ? '🖼 Changer l\'image' : '🖼 Choisir une image', 'btn-principal', function () { entree.click(); }));
+      if (fd.image) ri.appendChild(bouton('Retirer', 'btn-danger', function () { fd.image = ''; enregistrer(); redessiner(); }));
+      bloc.appendChild(ri); bloc.appendChild(entree);
+    }
+
+    if (fd.type !== 'theme' && fd.type !== 'uni') {
+      var att = el('input', { type: 'range', min: '0', max: '70', step: '5', value: String(fd.attenuation) });
+      att.addEventListener('input', function () { fd.attenuation = +att.value; enregistrer(); });
+      var la = el('div', { 'class': 'p-ligne' }); la.appendChild(champ('Atténuer le fond (plus à droite = plus pâle)', att));
+      bloc.appendChild(la);
+    }
+    if (fd.type === 'ocean' || fd.type === 'ciel') {
+      var l = el('label', { 'class': 'p-case' });
+      var cb = el('input', { type: 'checkbox' }); cb.checked = !!fd.anime;
+      cb.addEventListener('change', function () { fd.anime = cb.checked; enregistrer(); });
+      l.appendChild(cb); l.appendChild(document.createTextNode('Animer le décor (mouvements très lents)'));
+      bloc.appendChild(l);
+    }
+    return bloc;
+  }
+
   // ---- Onglet Affichage ----
   function ongletAffichage(c) {
     var s = el('div', { 'class': 'p-section' }, '<h2>Affichage</h2>');
-    s.appendChild(el('h3', {}, 'Fond de l\'écran'));
+    s.appendChild(el('h3', {}, 'Couleurs de l\'horloge et de la carte'));
     var rT = el('div', { 'class': 'btn-rangee p-jours' });
     [['clair', 'Clair'], ['doux', 'Doux (conseillé)'], ['sombre', 'Sombre']].forEach(function (o) {
       var b = bouton(o[1], cfg.options.theme === o[0] ? 'actif' : '', function () {
@@ -665,6 +800,7 @@
       rT.appendChild(b);
     });
     s.appendChild(rT);
+    s.appendChild(reglagesFond());
     s.appendChild(el('h3', { style: 'margin-top:24px' }, 'Éléments affichés'));
     [['aiguilleMinutes', 'Afficher l\'aiguille des minutes'],
      ['afficherProgression', 'Afficher la barre de temps écoulé du moment'],

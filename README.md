@@ -76,7 +76,7 @@ Tout est **enregistré automatiquement** dans le navigateur.
 | **Moments** | La bibliothèque : nom, couleur (pastilles prêtes à l'emploi) et image de chaque moment. « À la maison » ne peut pas être supprimé. |
 | **Semaine** | L'horaire type du lundi au vendredi : moment, heure de début, heure de fin. Le bouton « Copier l'horaire de… » permet de partir d'un autre jour. |
 | **Exceptions** | Une journée particulière à une date précise (sortie, fête…). Elle remplace l'horaire type ce jour-là. Une liste vide = journée entière « À la maison ». |
-| **Affichage** | Aiguille des minutes (masquée par défaut), barre de temps écoulé, « Ensuite : … », date, plein écran, et **aperçu** à une autre date/heure pour vérifier un horaire. |
+| **Affichage** | Couleurs de l'horloge (clair, doux, sombre) ; **fond de l'écran** : couleur du thème, couleur unie, image personnelle, ou décor animé très lent (« Sous l'océan », « Ciel et collines »), avec réglage d'atténuation et animation désactivable ; aiguille des minutes (masquée par défaut), barre de temps écoulé, « Ensuite : … », date, plein écran, et **aperçu** à une autre date/heure pour vérifier un horaire. |
 | **Sauvegarde** | Exporter / importer la configuration (fichier `.json`) et revenir à l'exemple. |
 
 **À la maison** : tout ce qui n'est pas dans l'horaire du jour est automatiquement « À la maison » : avant 8h30, après 15h30, le mercredi après-midi, le samedi et le dimanche.

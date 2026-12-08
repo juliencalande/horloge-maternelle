@@ -209,3 +209,47 @@ body.theme-sombre #ecran {
 .p-ligne > *, .p-exception-tete > * { margin: 4px 12px 4px 0; }
 .p-case input { margin-right: 16px; }
 .btn > * { margin-left: 8px; }
+
+/* ---------- Décor de fond ---------- */
+#decor { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+#ecran { position: relative; z-index: 1; }
+body.avec-decor #ecran { background: transparent; }
+/* Pastilles derrière la date et « Ensuite » pour rester lisibles sur le décor */
+body.avec-decor #date-jour, body.avec-decor #moment-suite {
+  background: var(--carte); border-radius: 99px; padding: .8vh 2.2vw; box-shadow: var(--ombre);
+}
+body.decor-fixe #decor * { animation-play-state: paused !important; }
+.d-voile { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: #FFFFFF; }
+body.theme-sombre .d-voile { background: #24222D; }
+.d-image { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background-size: cover; background-position: center; }
+.d-ocean, .d-ciel { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
+
+/* Sous l'océan */
+.o-eau { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: linear-gradient(180deg, #BFE4EF 0%, #8FCBE0 45%, #6CB2CF 100%); }
+.o-lumiere { position: absolute; top: -20%; left: -10%; width: 120%; height: 80%;
+  background: radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.35), rgba(255,255,255,0) 60%);
+  animation: lumiere 18s ease-in-out infinite alternate; }
+@keyframes lumiere { from { opacity: .6; transform: translateX(-3%); } to { opacity: 1; transform: translateX(3%); } }
+.o-bulle { position: absolute; bottom: -40px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, rgba(255,255,255,.8), rgba(255,255,255,.15) 60%, rgba(255,255,255,.05));
+  border: 1px solid rgba(255,255,255,.5); animation: bulle linear infinite; will-change: transform; }
+@keyframes bulle { from { transform: translate(0, 0); } 50% { transform: translate(12px, -55vh); } to { transform: translate(-6px, -112vh); } }
+.o-poisson { position: absolute; left: 0; line-height: 1; opacity: .75; animation: traverse linear infinite; will-change: transform; }
+@keyframes traverse { from { transform: translateX(108vw); } to { transform: translateX(-12vw); } }
+.o-nage { display: inline-block; animation: flotte 6s ease-in-out infinite; }
+@keyframes flotte { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.5vh); } }
+.o-sol { position: absolute; left: 0; bottom: 0; width: 100%; height: 22vh; }
+.o-algue { animation: ondule ease-in-out infinite alternate; }
+@keyframes ondule { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+.o-objet { position: absolute; bottom: 1.5vh; font-size: 4vh; opacity: .85; }
+
+/* Ciel et collines */
+.c-air { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: linear-gradient(180deg, #BFE0F2 0%, #DCEFF8 70%, #EEF7FB 100%); }
+.c-soleil { position: absolute; top: 6vh; right: 8vw; width: 16vh; height: 16vh; border-radius: 50%;
+  background: radial-gradient(circle, #FFF3C4 0%, #FFE59A 55%, rgba(255,229,154,0) 72%); }
+.c-nuage { position: absolute; left: 0; border-radius: 99px; background: #FFFFFF; animation: nuage linear infinite; will-change: transform; }
+.c-nuage:before, .c-nuage:after { content: ''; position: absolute; background: #FFFFFF; border-radius: 50%; }
+.c-nuage:before { width: 45%; height: 140%; left: 15%; bottom: 30%; }
+.c-nuage:after { width: 35%; height: 110%; left: 48%; bottom: 35%; }
+@keyframes nuage { from { transform: translateX(-25vw); } to { transform: translateX(110vw); } }
+.c-collines { position: absolute; left: 0; bottom: 0; width: 100%; height: 26vh; }
