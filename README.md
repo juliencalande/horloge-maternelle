@@ -32,7 +32,7 @@ Si l'écran est relié à un **ordinateur Windows** (ou s'il contient un module 
 
 ## 1 ter. Application Android (APK) — recommandé pour les écrans interactifs
 
-Le fichier **`apk/horloge-classe-1.1.apk`** est l'horloge sous forme d'application Android. Tout est à l'intérieur : elle fonctionne **sans internet**, s'affiche **en plein écran**, garde l'écran allumé et le bouton « retour » ne la quitte pas.
+Le fichier **`apk/horloge-classe-1.2.apk`** est l'horloge sous forme d'application Android. Tout est à l'intérieur : elle fonctionne **sans internet**, s'affiche **en plein écran**, garde l'écran allumé et le bouton « retour » ne la quitte pas.
 
 **Installer**
 1. Copiez le fichier `.apk` sur une clé USB et branchez-la sur l'écran (ou téléchargez-le directement sur l'écran).
